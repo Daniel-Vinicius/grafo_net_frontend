@@ -20,6 +20,8 @@ import ProfilePage from './ProfilePage'
 import PeoplePage from './PeoplePage'
 import PathPage from './PathPage'
 import OrientationsPage from './OrientationsPage'
+import ActionButton from '../components/ActionButton'
+import Icon from '../components/Icon'
 
 interface Data { profile: Profile; options: ProfileOptions; entities: Option[] }
 interface Props { user: AuthUser; onSessionEnd: (message: string) => void }
@@ -34,7 +36,10 @@ function ProfileEditor({ data, onSave, onError }: { data: Data; onSave: (value: 
   return <section className="content-card"><h1>Editar perfil</h1><form className="auth-form" onSubmit={submit} aria-busy={busy}>
     <ProfileFields value={value} options={data.options} onChange={next => setValue(old => ({ ...old, ...next }))} />
     <ProfileDetailsFields value={value} options={data.options} onChange={next => setValue(old => ({ ...old, ...next }))} />
-    <button className="submit-button" disabled={busy}>{busy ? 'Salvando...' : 'Salvar perfil'}</button><Link to="/profile">Cancelar</Link>
+    <div className="form-actions">
+      <Link className="action-button is-neutral is-icon-only" data-tooltip="Cancelar edição" aria-label="Cancelar edição" to="/profile"><Icon name="close" /></Link>
+      <ActionButton type="submit" label="Salvar perfil" icon="save" variant="success" iconOnly busy={busy} busyLabel="Salvando perfil" />
+    </div>
   </form></section>
 }
 function ProjectEditor({ data, userId, onSaved, onError }: { data: Data; userId: string; onSaved: () => Promise<void>; onError: (error: unknown) => void }) {
@@ -91,7 +96,7 @@ export default function ProfileWorkspace({ user, onSessionEnd }: Props) {
     return () => clearTimeout(timer)
   }, [notice])
   if (!data) return <main className="app-shell"><section className={error ? 'content-card' : undefined}>
-    {error ? <><p className="form-error" role="alert">{error}</p><button onClick={() => { setError(''); void reload().catch(report) }}>Tentar novamente</button><button onClick={() => onSessionEnd('Entre novamente.')}>Voltar ao login</button></> : <LoadingScreen message="Carregando seu perfil..." />}
+    {error ? <><p className="form-error" role="alert">{error}</p><div className="form-actions"><ActionButton label="Voltar ao login" icon="arrowLeft" variant="neutral" onClick={() => onSessionEnd('Entre novamente.')} /><ActionButton label="Tentar novamente" icon="arrowRight" variant="action" onClick={() => { setError(''); void reload().catch(report) }} /></div></> : <LoadingScreen message="Carregando seu perfil..." />}
   </section></main>
   const { profile, options, entities } = data
   async function saveEntities(entityIds: string[]) {

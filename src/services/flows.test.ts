@@ -3,6 +3,7 @@ import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { apiClient, clearSessionToken } from './apiClient'
 import { getConnections, getPath, requestConnection, searchPeople } from './GraphService'
 import { getParticipations, reviewParticipation } from './ResearchService'
+import { requestPasswordReset, resetPassword } from './AuthService'
 
 const adapter = vi.fn()
 const originalAdapter = apiClient.defaults.adapter
@@ -63,4 +64,17 @@ it('propaga mensagem e status de conflito da API', async () => {
     throw new AxiosError('Conflict', 'ERR_BAD_REQUEST', config, undefined, { config, data: { message: 'Conexão já existe' }, status: 409, statusText: 'Conflict', headers: {} })
   })
   await expect(requestConnection('ana')).rejects.toMatchObject({ status: 409, message: 'Conexão já existe' })
+})
+it('envia recuperação e redefinição de senha sem autenticação obrigatória', async () => {
+  clearSessionToken(); ok('', 202); ok('', 204)
+  await requestPasswordReset('ana@insper.edu.br')
+  await resetPassword('token', 'nova-senha-segura')
+  const recovery = adapter.mock.calls[0][0]
+  const reset = adapter.mock.calls[1][0]
+  expect(recovery.url).toBe('/auth/password-recovery'); expect(recovery.method).toBe('post')
+  expect(JSON.parse(recovery.data)).toEqual({ email: 'ana@insper.edu.br' })
+  expect(reset.url).toBe('/auth/password-reset'); expect(reset.method).toBe('post')
+  expect(JSON.parse(reset.data)).toEqual({ token: 'token', new_password: 'nova-senha-segura' })
+  expect(recovery.headers.get('Authorization')).toBeUndefined()
+  expect(reset.headers.get('Authorization')).toBeUndefined()
 })

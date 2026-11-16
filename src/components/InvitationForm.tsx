@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { sendInvitation } from '../services/AuthService'
+import ActionButton from './ActionButton'
 
 export default function InvitationForm({ onError }: { onError: (error: unknown) => void }) {
   const [email, setEmail] = useState('')
@@ -26,7 +27,7 @@ export default function InvitationForm({ onError }: { onError: (error: unknown) 
         <form className="auth-form" onSubmit={submit} aria-busy={busy}>
           <div className="form-field"><label htmlFor="invite-email">E-mail de quem você quer convidar</label><input id="invite-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></div>
           {success && <p className="form-success" role="status">{success}</p>}
-          <button className="submit-button" disabled={busy}>{busy ? 'Enviando...' : 'Enviar convite'}</button>
+          <div className="form-actions"><ActionButton type="submit" label="Enviar convite" icon="send" variant="success" busy={busy} busyLabel="Enviando convite" /></div>
         </form>
       </section>
     </div>

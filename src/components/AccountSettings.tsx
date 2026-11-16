@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { changeEmail, changePassword, deleteAccount } from '../services/ProfileService'
+import ActionButton from './ActionButton'
 
 interface Props {
   onComplete: (message: string) => void
@@ -33,7 +34,7 @@ function CredentialForm({ kind, onComplete, onError }: Props & { kind: 'email' |
     {!isEmail && <div className="form-field"><label htmlFor="password-confirmation">Confirme a nova senha</label>
       <input id="password-confirmation" type="password" autoComplete="new-password" value={confirmation} onChange={e => setConfirmation(e.target.value)} required /></div>}
     {error && <p role="alert" className="form-error">{error}</p>}
-    <button className="submit-button" disabled={busy}>{busy ? 'Salvando...' : `Alterar ${isEmail ? 'e-mail' : 'senha'}`}</button>
+    <div className="form-actions"><ActionButton type="submit" label={`Salvar ${isEmail ? 'e-mail' : 'senha'}`} icon="save" variant="success" iconOnly busy={busy} busyLabel={`Salvando ${isEmail ? 'e-mail' : 'senha'}`} /></div>
   </form>
 }
 export default function AccountSettings(props: Props) {
@@ -58,7 +59,7 @@ export default function AccountSettings(props: Props) {
       <div className="form-field"><label htmlFor="delete-password">Senha atual para excluir conta</label>
         <input id="delete-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required /></div>
       <label className="checkbox-label"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} required />Entendo que a exclusão é definitiva e desejo excluir minha conta.</label>
-      <button className="submit-button danger-button" disabled={busy || !confirmed}>{busy ? 'Excluindo...' : 'Excluir minha conta'}</button>
+      <div className="form-actions"><ActionButton type="submit" label="Excluir minha conta" icon="trash" variant="danger" busy={busy} busyLabel="Excluindo conta" disabled={!confirmed} /></div>
     </form>
   </section>
 }

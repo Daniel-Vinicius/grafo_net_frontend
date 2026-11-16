@@ -7,6 +7,7 @@ import { getErrorMessage } from '../services/apiClient'
 import { register } from '../services/AuthService'
 import { getOptions } from '../services/ProfileService'
 import { emptyProfile, type ProfileOptions } from '../types/profile'
+import ActionButton from '../components/ActionButton'
 
 // Só é acessível pelo link do convite: sem token na URL, volta para o login.
 export default function RegisterPage({ onRegistered }: { onRegistered: () => void }) {
@@ -57,10 +58,8 @@ export default function RegisterPage({ onRegistered }: { onRegistered: () => voi
       <PasswordField value={password} onChange={setPassword} autoComplete="new-password" placeholder="Mínimo de 8 caracteres" minLength={8} />
       {options
         ? <CourseSemesterFields value={profile} options={options} onChange={setProfile} />
-        : <p role="status">Carregando cursos... <button type="button" className="secondary-button" onClick={() => { setError(null); setOptionsAttempt(v => v + 1) }}>Tentar novamente</button></p>}
-      <button className="submit-button" type="submit" disabled={isSubmitting || !options}>
-        {isSubmitting ? 'Criando conta...' : <>Criar conta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></>}
-      </button>
+        : <p role="status">Carregando cursos... <ActionButton label="Tentar novamente" icon="arrowRight" variant="neutral" onClick={() => { setError(null); setOptionsAttempt(v => v + 1) }} /></p>}
+      <div className="form-actions"><ActionButton type="submit" label="Criar conta" icon="arrowRight" variant="action" busy={isSubmitting} busyLabel="Criando conta" disabled={!options} /></div>
     </form>
   </AuthLayout>
 }

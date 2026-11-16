@@ -9,6 +9,15 @@
   --red-dark: #bd1018;
   --red-light: #ff3842;
   --red-soft: #fff0f1;
+  --action: #2563eb;
+  --action-dark: #1d4ed8;
+  --action-soft: #eff6ff;
+  --success: #15803d;
+  --success-dark: #166534;
+  --success-soft: #ecfdf3;
+  --danger: #dc2626;
+  --danger-dark: #b91c1c;
+  --danger-soft: #fef2f2;
   --ink: #18191b;
   --muted: #6f747b;
   --line: #e6e8eb;
@@ -16,7 +25,7 @@
   --panel: #ffffff;
   --canvas: #f6f7f8;
   --nav: #17191c;
-  --focus: rgba(227, 27, 35, 0.25);
+  --focus: rgba(37, 99, 235, 0.28);
   --shadow: 0 12px 32px rgba(19, 24, 31, 0.08);
   --radius: 18px;
 

@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
+import ActionButton from '../components/ActionButton'
+import ConfirmModal from '../components/ConfirmModal'
 import ProfileAvatar from '../components/graph/ProfileAvatar'
 import { acceptConnection, removeConnection } from '../services/GraphService'
 import { getProfileById } from '../services/ProfileService'
@@ -9,9 +11,11 @@ import { describeProfile, plural } from '../utils/profileText'
 
 const limit = 10
 interface Props { meId: string; connections: Connection[]; onChanged: () => Promise<void>; onError: (error: unknown) => void }
+type ConnectionRemoval = { item: Connection; action: 'remove' | 'reject' | 'cancel' }
 export default function ConnectionsPage({ meId, connections, onChanged, onError }: Props) {
   const [people, setPeople] = useState(new Map<string, Profile>())
   const [busy, setBusy] = useState(false)
+  const [removal, setRemoval] = useState<ConnectionRemoval | null>(null)
   const navigate = useNavigate()
   const other = (item: Connection) => item.user_a_id === meId ? item.user_b_id : item.user_a_id
   const ids = connections.map(other).sort().join(',')
@@ -25,7 +29,7 @@ export default function ConnectionsPage({ meId, connections, onChanged, onError 
   }, [ids, onError])
   async function run(operation: () => Promise<void>) {
     setBusy(true)
-    try { await operation(); await onChanged() } catch (error) { onError(error) } finally { setBusy(false) }
+    try { await operation(); await onChanged(); return true } catch (error) { onError(error); return false } finally { setBusy(false) }
   }
   function card(item: Connection, actions: ReactNode) {
     const person = people.get(other(item))
@@ -49,19 +53,32 @@ export default function ConnectionsPage({ meId, connections, onChanged, onError 
     </div>
     {received.length > 0 && <><h2 className="connection-heading">{plural(received.length, 'pedido recebido', 'pedidos recebidos')}</h2><div className="connection-grid">
       {received.map(item => card(item, <>
-        <button type="button" className="is-primary" disabled={busy} onClick={() => void run(() => acceptConnection(item.id))}>Aceitar</button>
-        <button type="button" disabled={busy} onClick={() => void run(() => removeConnection(item.id))}>Recusar</button>
+        <ActionButton label="Aceitar conexão" icon="check" variant="success" iconOnly disabled={busy} onClick={() => void run(() => acceptConnection(item.id))} />
+        <ActionButton label="Recusar conexão" icon="close" variant="danger" iconOnly disabled={busy} onClick={() => setRemoval({ item, action: 'reject' })} />
       </>))}
     </div></>}
     {sent.length > 0 && <><h2 className="connection-heading">{plural(sent.length, 'pedido enviado', 'pedidos enviados')}</h2><div className="connection-grid">
-      {sent.map(item => card(item, <button type="button" disabled={busy} onClick={() => void run(() => removeConnection(item.id))}>Cancelar pedido</button>))}
+      {sent.map(item => card(item, <ActionButton label="Cancelar pedido" icon="close" variant="danger" iconOnly disabled={busy} onClick={() => setRemoval({ item, action: 'cancel' })} />))}
     </div></>}
     {accepted.length > 0 && <div className="connection-grid">
       {accepted.map(item => card(item, <>
-        <button type="button" onClick={() => navigate('/', { state: { personId: other(item) } })}>Ver no grafo</button>
-        <button type="button" disabled={busy} onClick={() => { if (window.confirm('Encerrar esta conexão próxima? Os caminhos da rede podem mudar.')) void run(() => removeConnection(item.id)) }}>Remover</button>
+        <ActionButton label={`Ver ${people.get(other(item))?.name ?? 'pessoa'} no grafo`} icon="eye" variant="action" iconOnly onClick={() => navigate('/', { state: { personId: other(item) } })} />
+        <ActionButton label={`Remover conexão com ${people.get(other(item))?.name ?? 'pessoa'}`} icon="trash" variant="danger" iconOnly disabled={busy} onClick={() => setRemoval({ item, action: 'remove' })} />
       </>))}
     </div>}
     {!connections.length && <p className="empty-profile-field">Você ainda não tem conexões. <Link to="/invitations">Envie um convite</Link> para começar.</p>}
+    {removal && <ConfirmModal
+      title={removal.action === 'remove'
+        ? `Remover conexão com ${people.get(other(removal.item))?.name ?? 'esta pessoa'}?`
+        : removal.action === 'reject'
+          ? `Recusar solicitação de ${people.get(other(removal.item))?.name ?? 'esta pessoa'}?`
+          : `Cancelar solicitação para ${people.get(other(removal.item))?.name ?? 'esta pessoa'}?`}
+      message={removal.action === 'remove'
+        ? 'Essa pessoa deixará de ser uma conexão próxima e os caminhos da sua rede podem mudar.'
+        : 'A solicitação será removida da sua lista de conexões.'}
+      busy={busy}
+      onCancel={() => setRemoval(null)}
+      onConfirm={() => void run(() => removeConnection(removal.item.id)).then(done => { if (done) setRemoval(null) })}
+    />}
   </div>
 }

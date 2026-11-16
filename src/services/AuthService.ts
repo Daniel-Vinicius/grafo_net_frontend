@@ -72,6 +72,20 @@ export async function register(
   return parseUser(body)
 }
 
+export async function requestPasswordReset(email: string): Promise<void> {
+  await apiRequest('/auth/password-recovery', {
+    method: 'POST',
+    data: { email },
+  })
+}
+
+export async function resetPassword(token: string, new_password: string): Promise<void> {
+  await apiRequest('/auth/password-reset', {
+    method: 'POST',
+    data: { token, new_password },
+  })
+}
+
 export async function getCurrentUser(): Promise<AuthUser> {
   const body = await apiRequest<unknown>('/auth/me')
   return parseUser(body)

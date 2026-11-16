@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import Icon from '../components/Icon'
+import ActionButton from '../components/ActionButton'
 import LoadingScreen from '../components/LoadingScreen'
 import NetworkGraph, { type GraphScene } from '../components/graph/NetworkGraph'
 import PersonPanel from '../components/graph/PersonPanel'
@@ -12,7 +13,7 @@ import { getGraph, searchProfiles } from '../services/GraphService'
 import type { Connection, Graph, GraphEdge, SearchPath, SearchResult } from '../types/graph'
 import type { Profile } from '../types/profile'
 import { friendsLayout, pathLayout, ringLayout } from '../utils/graphLayout'
-import { describePath, plural } from '../utils/profileText'
+import { describePath } from '../utils/profileText'
 
 function networkScene(graph: Graph, meId: string): GraphScene {
   const friends = graph.edges.map(edge => edge.source === meId ? edge.target : edge.source)
@@ -89,7 +90,7 @@ export default function GraphPage({ profileId, connections, onConnectionsChanged
   }
   if (!graph) {
     if (!failed) return <div className="graph-view graph-loading"><LoadingScreen message="Montando sua rede..." /></div>
-    return <section className="content-card"><button className="secondary-button" onClick={() => { setFailed(false); setAttempt(value => value + 1) }}>Tentar novamente</button></section>
+    return <section className="content-card"><div className="form-actions"><ActionButton label="Tentar novamente" icon="arrowRight" variant="action" onClick={() => { setFailed(false); setAttempt(value => value + 1) }} /></div></section>
   }
 
   const friendCount = graph.edges.length
@@ -97,7 +98,6 @@ export default function GraphPage({ profileId, connections, onConnectionsChanged
   const selected = selectedId ? people.get(selectedId) ?? null : null
   const selectedHit = search?.results.find(hit => hit.profile_id === selectedId) ?? null
   const relation = !selected ? '' : selected.id === profileId ? 'Você' : selectedHit?.cost ? describePath(selectedHit.cost, ['contextual', 'contextuais']) : isFriend(selected.id) ? 'Conexão Próxima' : ''
-  const target = path ? people.get(activeId!) : null
   return <div className="graph-view">
     <div className="page-heading">
       <div>
@@ -113,18 +113,7 @@ export default function GraphPage({ profileId, connections, onConnectionsChanged
     {notice && <p className="search-notice" role="status">{notice}</p>}
     <button className="info-button" type="button" onClick={() => setGuide(true)}><Icon name="info" /><span>Como os vínculos funcionam</span></button>
     <div className="network-workspace">
-      <section className="graph-surface" aria-labelledby="graph-title">
-        <div className="graph-toolbar">
-          <div>
-            <strong id="graph-title">{target ? `Caminho até ${target.name}` : 'Suas conexões próximas'}</strong>
-            <span>{path ? describePath(path.cost, ['vínculo contextual', 'vínculos contextuais']) : friendCount ? `${plural(friendCount, 'relação recíproca', 'relações recíprocas')} · clique em alguém para abrir o perfil` : 'Você ainda não tem conexões próximas'}</span>
-          </div>
-          <div className="graph-toolbar-actions">
-            <span className="legend-item"><i className="legend-line" />conexão próxima</span>
-            {path && <span className="legend-item path-legend"><i className="legend-line" />caminho encontrado</span>}
-            {search && <button className="quiet-button" type="button" onClick={clearSearch}>Voltar à minha rede</button>}
-          </div>
-        </div>
+      <section className="graph-surface" aria-label="Grafo de conexões">
         <div className="graph-stage">
           {searching && <SearchLoading />}
           {!searching && search && <ResultsPanel search={search} people={people} activeId={activeId} onPick={pick} onClose={clearSearch} />}
@@ -133,7 +122,7 @@ export default function GraphPage({ profileId, connections, onConnectionsChanged
           <div className="graph-hint"><span>Arraste para explorar</span><span>•</span><span>Selecione um perfil</span></div>
         </div>
       </section>
-      <PersonPanel connections={connections} onConnectionsChanged={onConnectionsChanged} onError={onError} person={selected} relation={relation} path={selectedHit?.path ?? null} noPath={!!selectedHit && !selectedHit.path} meId={profileId} people={people} edges={edges} onClose={() => setSelectedId(null)} />
+      <PersonPanel connections={connections} onConnectionsChanged={onConnectionsChanged} onError={onError} person={selected} relation={relation} approximate={!!selectedHit} path={selectedHit?.path ?? null} noPath={!!selectedHit && !selectedHit.path} meId={profileId} people={people} edges={edges} onClose={() => setSelectedId(null)} />
     </div>
     {guide && <RelationshipModal onClose={closeGuide} />}
   </div>

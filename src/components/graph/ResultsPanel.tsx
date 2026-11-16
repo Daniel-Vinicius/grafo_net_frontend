@@ -12,7 +12,7 @@ interface Props { search: SearchResult; people: Map<string, Profile>; activeId: 
 export default function ResultsPanel({ search, people, activeId, onPick, onClose }: Props) {
   return <div className="results-panel">
     <div className="results-head">
-      <div><span>Mostrando {search.results.length} de {search.total} pessoas encontradas</span>{search.indexing_pending > 0 && <small>{plural(search.indexing_pending, 'perfil ainda sendo indexado', 'perfis ainda sendo indexados')}</small>}</div>
+      <div><span>Mostrando {search.results.length} de {search.total} pessoas encontradas</span><small className="semantic-search-note"><Icon name="info" />Resultados aproximados por afinidade com o perfil. Confirme os dados antes de assumir uma correspondência exata.</small>{search.indexing_pending > 0 && <small>{plural(search.indexing_pending, 'perfil ainda sendo indexado', 'perfis ainda sendo indexados')}</small>}</div>
       <button type="button" aria-label="Fechar resultados" onClick={onClose}><Icon name="close" /></button>
     </div>
     <div className="result-list">

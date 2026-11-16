@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ApiError, getErrorMessage } from '../../services/apiClient'
 import { requestConnection } from '../../services/GraphService'
 import type { Connection } from '../../types/graph'
+import ActionButton from '../ActionButton'
 
 interface Props {
   personId: string
@@ -34,7 +35,7 @@ export default function ConnectionRequest({ personId, meId, connections, onChang
       }
     } finally { lock.current = false; if (mounted.current) setBusy(false) }
   }
-  return <div><button className="secondary-button" type="button" disabled={busy || sent || !!connection} onClick={() => void submit()}>{busy ? 'Enviando...' : label}</button>
+  return <div><ActionButton label={label} icon={connection?.status === 'accepted' ? 'check' : 'plus'} variant={connection ? 'neutral' : 'success'} iconOnly busy={busy} busyLabel="Enviando solicitação" disabled={sent || !!connection} onClick={() => void submit()} />
     {error && <p role="alert" className="form-error">{error}</p>}
   </div>
 }

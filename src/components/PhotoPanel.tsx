@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import Icon from './Icon'
+import ConfirmModal from './ConfirmModal'
 import { getPhoto, removePhoto, uploadPhoto } from '../services/ProfileService'
 import { avatarColor } from '../utils/graphLayout'
 import { initials } from '../utils/profileText'
@@ -9,6 +10,7 @@ export default function PhotoPanel({ profileId, name, photoId, onChanged, onErro
   const [photo, setPhoto] = useState<{ id: string; url: string } | null>(null)
   const url = photo?.id === photoId ? photo.url : null
   const [busy, setBusy] = useState(false)
+  const [confirmingRemoval, setConfirmingRemoval] = useState(false)
   useEffect(() => {
     let active = true
     let objectUrl: string | null = null
@@ -33,7 +35,7 @@ export default function PhotoPanel({ profileId, name, photoId, onChanged, onErro
   }
   async function remove() {
     setBusy(true)
-    try { await removePhoto(); await onChanged() } catch (error) { onError(error) } finally { setBusy(false) }
+    try { await removePhoto(); await onChanged(); setConfirmingRemoval(false) } catch (error) { onError(error) } finally { setBusy(false) }
   }
   return <div className="photo-picker" aria-busy={busy}>
     <label className="photo-button">
@@ -41,6 +43,13 @@ export default function PhotoPanel({ profileId, name, photoId, onChanged, onErro
       {url ? <img className="large-avatar" src={url} alt="Sua foto de perfil" /> : <span className="large-avatar" style={{ background: avatarColor(profileId) }}>{initials(name)}</span>}
       <span className="photo-hint">{busy ? 'Enviando...' : photoId ? 'Trocar foto' : 'Adicionar foto'}</span>
     </label>
-    {photoId && <button type="button" className="photo-remove" disabled={busy} aria-label="Remover foto" onClick={() => void remove()}><Icon name="close" /></button>}
+    {photoId && <button type="button" className="photo-remove" disabled={busy} aria-label="Remover foto" onClick={() => setConfirmingRemoval(true)}><Icon name="trash" /></button>}
+    {confirmingRemoval && <ConfirmModal
+      title="Remover foto do perfil?"
+      message="A foto deixará de aparecer no seu perfil e nos nós do grafo."
+      busy={busy}
+      onCancel={() => setConfirmingRemoval(false)}
+      onConfirm={() => void remove()}
+    />}
   </div>
 }

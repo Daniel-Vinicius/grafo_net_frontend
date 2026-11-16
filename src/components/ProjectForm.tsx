@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { ProfileOptions, ProjectInput } from '../types/profile'
 import { statusLabels } from '../types/profile'
+import ActionButton from './ActionButton'
 
 interface Props { initial: ProjectInput; options: ProfileOptions; onSave: (value: ProjectInput) => Promise<void>; onError: (error: unknown) => void }
 export default function ProjectForm({ initial, options, onSave, onError }: Props) {
@@ -23,6 +24,6 @@ export default function ProjectForm({ initial, options, onSave, onError }: Props
     <div className="form-field"><label htmlFor="project-status">Situação</label><select id="project-status" value={value.status} onChange={e => field('status', e.target.value)} required>
       {options.statuses.map(item => <option key={item} value={item}>{statusLabels[item]}</option>)}
     </select></div>
-    <button className="submit-button" disabled={busy}>{busy ? 'Salvando...' : 'Salvar pesquisa'}</button>
+    <div className="form-actions"><ActionButton type="submit" label="Salvar pesquisa" icon="save" variant="success" iconOnly busy={busy} busyLabel="Salvando pesquisa" /></div>
   </form>
 }

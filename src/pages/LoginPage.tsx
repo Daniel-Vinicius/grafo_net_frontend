@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import PasswordField from '../components/PasswordField'
 import { useAuth } from '../context/authContext'
+import ActionButton from '../components/ActionButton'
 
 export default function LoginPage({ notice }: { notice: string | null }) {
   const { login, loading, error } = useAuth()
@@ -24,9 +26,8 @@ export default function LoginPage({ notice }: { notice: string | null }) {
         </div>
       </div>
       <PasswordField value={password} onChange={setPassword} autoComplete="current-password" placeholder="Digite sua senha" />
-      <button className="submit-button" type="submit" disabled={loading}>
-        {loading ? 'Entrando...' : <>Entrar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></>}
-      </button>
+      <div className="auth-assistance"><Link to="/forgot-password">Esqueci minha senha</Link></div>
+      <div className="form-actions"><ActionButton type="submit" label="Entrar" icon="arrowRight" variant="action" busy={loading} busyLabel="Entrando" /></div>
     </form>
   </AuthLayout>
 }

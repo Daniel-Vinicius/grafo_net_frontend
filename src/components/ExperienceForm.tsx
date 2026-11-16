@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { Option, Profile } from '../types/profile'
+import ActionButton from './ActionButton'
 
 interface Props { profile: Profile; entities: Option[]; onboarding: boolean; onSave: (entityIds: string[]) => Promise<void>; onSkip: () => Promise<void>; onError: (error: unknown) => void }
 export default function ExperienceForm({ profile, entities, onboarding, onSave, onSkip, onError }: Props) {
@@ -17,8 +18,10 @@ export default function ExperienceForm({ profile, entities, onboarding, onSave, 
       <fieldset disabled={busy}><legend>Entidades</legend>{entities.map(item => <label className="checkbox-label" key={item.id}>
         <input type="checkbox" checked={entityIds.includes(item.id)} onChange={() => toggle(item.id)} />{item.name}
       </label>)}</fieldset>
-      <button className="submit-button" disabled={busy}>{busy ? 'Salvando...' : 'Salvar entidades'}</button>
-      {onboarding && <button type="button" className="secondary-button" disabled={busy} onClick={() => void run(onSkip)}>Pular por enquanto</button>}
+      <div className="form-actions">
+        {onboarding && <ActionButton label="Pular por enquanto" icon="arrowRight" variant="neutral" iconOnly disabled={busy} onClick={() => void run(onSkip)} />}
+        <ActionButton type="submit" label="Salvar entidades" icon="save" variant="success" iconOnly busy={busy} busyLabel="Salvando entidades" />
+      </div>
     </form>
   </section>
 }

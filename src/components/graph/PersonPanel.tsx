@@ -12,6 +12,7 @@ interface Props {
   onError: (error: unknown) => void
   person: Profile | null
   relation: string
+  approximate: boolean
   path: SearchPath | null
   noPath: boolean
   meId: string
@@ -19,7 +20,7 @@ interface Props {
   edges: Map<string, GraphEdge>
   onClose: () => void
 }
-export default function PersonPanel({ person, relation, path, noPath, meId, people, edges, onClose, connections, onConnectionsChanged, onError }: Props) {
+export default function PersonPanel({ person, relation, approximate, path, noPath, meId, people, edges, onClose, connections, onConnectionsChanged, onError }: Props) {
   if (!person) return <aside className="person-panel" aria-live="polite">
     <div className="person-panel-empty">
       <div className="empty-network-icon"><Icon name="network" /></div>
@@ -35,10 +36,11 @@ export default function PersonPanel({ person, relation, path, noPath, meId, peop
       <h2>{person.name}</h2>
       <p>{describeProfile(person)}</p>
       {relation && <span className="relation-badge">{relation}</span>}
+      {approximate && <span className="approximation-badge">Resultado aproximado</span>}
     </div>
     {person.id !== meId && <div className="panel-section actions">
+      <Link className="action-button is-action is-icon-only" data-tooltip="Consultar caminho" aria-label="Consultar caminho" to={`/people/${encodeURIComponent(person.id)}/path`}><Icon name="eye" /></Link>
       <ConnectionRequest key={person.id} personId={person.id} meId={meId} connections={connections} onChanged={onConnectionsChanged} onError={onError} />
-      <Link to={`/people/${encodeURIComponent(person.id)}/path`}>Consultar caminho</Link>
     </div>}
     <div className="panel-section"><h3>Sobre</h3><p className="preserve-lines">{person.bio || 'Esta pessoa ainda não adicionou um resumo ao perfil.'}</p></div>
     {path && <div className="panel-section"><h3>Caminho possível</h3><div className="path-summary">
